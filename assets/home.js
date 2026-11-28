@@ -1,23 +1,14 @@
 'use strict';
 
-const { stories: entries, available, names, categoryUrl, articleUrl, imageUrl, escape } = PoimoruCatalog;
+const { stories: entries, available, names, articleUrl, escape } = PoimoruCatalog;
 const stories = entries.map(([id, title, date, tags]) => ({
   id, title: escape(title), date, tags: tags.map(tag => names.get(tag))
 }));
 const sections = available.filter(([id]) => id !== 'all');
 const get = id => document.getElementById(id);
-const arrow = '<svg aria-hidden="true"><use href="#i-arrow"></use></svg>';
-const img = story => `<img src="${imageUrl(story.id)}" width="1200" height="630" alt="" loading="lazy">`;
 const url = story => articleUrl(story.id);
-get('collections').innerHTML = sections.map(([id, tag]) => {
-  const label = ['points', 'other'].includes(id) ? tag : tag + 'で貯める';
-  const cards = stories.filter(story => story.tags.includes(tag)).slice(0, 3);
-  return `<section class="collection" id="${id}"><div class="section-head"><h3>${label}</h3><a class="text-button" href="${categoryUrl(id)}">もっと見る ${arrow}</a></div><div class="story-grid">${cards.map(story => `<a class="story" href="${url(story)}">${img(story)}<h4>${story.title}</h4></a>`).join('')}</div></section>`;
-}).join('');
-get('latest').innerHTML = stories.slice(0, 3).map(story => `<a class="latest-row" href="${url(story)}">${img(story)}<div><strong>${story.title}</strong><time datetime="${story.date}">更新 ${story.date.replaceAll('-', '.')}</time></div></a>`).join('');
 
 for (const [id, label] of sections) {
-  document.querySelector('.browse-tabs').append(Object.assign(document.createElement('a'), {href: categoryUrl(id), textContent: label}));
   if (!['歩数','移動','放置'].includes(label)) {
     for (const select of [get('category'), get('side-category')]) select.add(new Option(label, label));
   }

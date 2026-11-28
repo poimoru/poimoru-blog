@@ -20,7 +20,19 @@ const PoimoruCatalog = (() => {
   const ogSlugs = { 'kartie-point': 'kartie', 'torima-introduction': 'torima' };
   const imageUrl = id => '/articles/images/og-' + (ogSlugs[id] || id) + '.png';
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  return { categories, names, stories, available, categoryUrl, articleUrl, imageUrl, escape };
+  const thumbnail = id => `<img src="${imageUrl(id)}" width="1200" height="630" loading="lazy" alt="">`;
+  const time = date => `<time datetime="${date}">更新 ${date.replaceAll('-', '.')}</time>`;
+  const card = ([id, title, date, tags, summary]) => `
+    <article class="story">
+      <a class="story-link" href="${articleUrl(id)}">
+        <div class="thumb">${thumbnail(id)}</div>
+        <div class="story-copy">
+          <ul class="tags" aria-label="貯め方">${tags.map(tag => `<li>${escape(names.get(tag))}</li>`).join('')}</ul>
+          <h3>${escape(title)}</h3><p class="summary">${escape(summary)}</p>${time(date)}
+        </div>
+      </a>
+    </article>`;
+  return { categories, names, stories, available, categoryUrl, articleUrl, imageUrl, escape, thumbnail, time, card };
 })();
 
 if (typeof module !== 'undefined') module.exports = PoimoruCatalog;

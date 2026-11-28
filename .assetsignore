@@ -5,10 +5,13 @@
 !/disclaimer.html
 !/robots.txt
 !/sitemap.xml
+!/_headers
 !/icon.png
 !/maldives.jpg
 !/assets/
 !/assets/site.js
+!/assets/progress.json
+!/assets/article-components.css
 !/assets/torima-toc.css
 !/assets/torima-toc.js
 !/assets/torima-download.css

@@ -11,3 +11,5 @@ articles/*.txt
 !.dev.vars.example
 .env*
 !.env.example
+node_modules/
+/previews/

@@ -28,9 +28,11 @@ jobs:
           ruby-version: '3.3'
       - run: gem install nokogiri --version 1.18.10 --no-document
       - run: node scripts/build-categories.cjs --check
+      - run: ruby scripts/build-articles.rb --check
       - run: ruby scripts/check-release.rb
-      - run: npm install --no-save --no-package-lock playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/browser-check.cjs
       - name: Compare shared layout on PC and mobile
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}

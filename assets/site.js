@@ -94,21 +94,15 @@
     var progress = document.getElementById('catalog-meter');
     if (!fill && !progress) return;
 
-    var sheetId = '1sVYNqqg2ysLfiyTG_RbbTpBPpytwR2sOgMTCLEVgfOQ';
-    var url = 'https://docs.google.com/spreadsheets/d/' + sheetId +
-      '/gviz/tq?tqx=out:json&sheet=ダッシュボード&range=B2';
     var controller = new AbortController();
     var timeout = window.setTimeout(function () { controller.abort(); }, 4000);
 
     try {
-      var response = await fetch(url, { signal: controller.signal });
+      var response = await fetch('/assets/progress.json', { signal: controller.signal });
       if (!response.ok) throw new Error('meter request failed');
-      var text = await response.text();
-      var match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/);
-      if (!match) throw new Error('meter response invalid');
-      var json = JSON.parse(match[1]);
-      var current = json.table.rows[0].c[0].v;
-      if (!Number.isFinite(current)) throw new Error('meter value invalid');
+      var json = await response.json();
+      var current = json.currentYen;
+      if (!Number.isSafeInteger(current) || current < 0) throw new Error('meter value invalid');
 
       var target = 1000000;
       var pct = Math.min(100, Math.max(0, current / target * 100)).toFixed(1);
@@ -124,8 +118,9 @@
 
       var note = document.getElementById('meter-note') || document.querySelector('.meter-note');
       if (note) {
-        note.textContent = '累計 ' + Math.round(current).toLocaleString() +
-          '円 ／ 目標 ' + target.toLocaleString() + '円';
+        note.textContent = '累計 ' + current.toLocaleString() +
+          '円 ／ 目標 ' + target.toLocaleString() + '円' +
+          (/^\d{4}-\d{2}-\d{2}$/.test(json.asOf) ? '（' + json.asOf.replaceAll('-', '/') + '時点）' : '');
       }
     } catch (error) {
       var noteElement = document.getElementById('meter-note') || document.querySelector('.meter-note');
@@ -138,13 +133,13 @@
   }
 
   function wrapTables() {
-    document.querySelectorAll('.article-content table').forEach(function (table) {
+    document.querySelectorAll('.article-content table').forEach(function (table, index) {
       if (table.parentElement.classList.contains('table-wrap')) return;
       var wrapper = document.createElement('div');
       wrapper.className = 'table-wrap';
       wrapper.tabIndex = 0;
       wrapper.setAttribute('role', 'region');
-      wrapper.setAttribute('aria-label', 'データ表。横にスクロールできます');
+      wrapper.setAttribute('aria-label', 'データ表 ' + (index + 1) + '。横にスクロールできます');
       table.parentNode.insertBefore(wrapper, table);
       wrapper.appendChild(table);
     });
