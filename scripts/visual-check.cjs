@@ -4,7 +4,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css',
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.json': 'application/json',
   '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const pages = ['/', '/articles/kartie-introduction', '/articles/torima-lottery'];
 const viewports = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } };
@@ -25,7 +25,7 @@ const componentSample = `
     <summary>評価内訳</summary><p>比較用の固定サンプルです。</p>
   </details>`;
 
-async function serve(dir) {
+async function serve(dir, headers = {}) {
   const root = path.resolve(dir);
   const server = http.createServer(async (req, res) => {
     try {
@@ -35,7 +35,7 @@ async function serve(dir) {
       const file = path.resolve(root, '.' + pathname);
       if (!file.startsWith(root + path.sep) || !mime[path.extname(file)]) throw new Error('Unsupported path');
       const body = await readFile(file);
-      res.writeHead(200, { 'Content-Type': mime[path.extname(file)] }).end(body);
+      res.writeHead(200, { ...headers, 'Content-Type': mime[path.extname(file)] }).end(body);
     } catch {
       res.writeHead(404).end();
     }
@@ -109,4 +109,5 @@ async function main() {
   console.log('Checked ' + pages.length + ' pages at desktop and mobile widths; ' + differences + ' visual changes.');
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { serve };
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

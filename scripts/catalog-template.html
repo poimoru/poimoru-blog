@@ -6,27 +6,28 @@
   {{metadata}}
   <link rel="stylesheet" href="/assets/catalog.css?v=1">
   <link rel="stylesheet" href="/assets/chrome.css?v=2">
-  <script src="/assets/stories.js?v=1" defer></script>
-  <script src="/assets/site.js?v=5" defer></script>
-  <script src="/assets/catalog.js?v=1" defer></script>
+  <script src="/assets/stories.js?v=2" defer></script>
+  <script src="/assets/site.js?v=6" defer></script>
+  <script src="/assets/catalog.js?v=2" defer></script>
 </head>
 <body data-page="catalog" data-category="{{id}}">
+<a class="skip-link" href="#main-content">本文へスキップ</a>
   <header class="site-header"></header>
-  <main class="catalog">
+  <main class="catalog" id="main-content" tabindex="-1">
     <nav class="breadcrumbs" aria-label="パンくず">
       <a href="/">トップ</a><span aria-hidden="true">›</span>{{breadcrumbs}}
     </nav>
     <div class="listing-intro">
       <h1>{{title}}</h1>
-      <div class="filters" id="filters" role="navigation" aria-label="カテゴリ一覧"></div>
+      <div class="filters" id="filters" role="navigation" aria-label="カテゴリ一覧">{{filters}}</div>
     </div>
     <div class="catalog-columns">
       <section aria-labelledby="results-heading">
         <div class="results-bar">
-          <div><h2 id="results-heading">新着記事</h2><p id="count" role="status"></p></div>
+          <div><h2 id="results-heading">新着記事</h2><p id="count" role="status">{{count}}</p></div>
           <div class="search"><label class="sr-only" for="query">記事を検索</label><input id="query" type="search" placeholder="アプリ名で検索"></div>
         </div>
-        <div id="results"></div>
+        <div id="results">{{results}}</div>
         <nav id="pagination" class="pagination" aria-label="記事一覧のページ送り" hidden></nav>
       </section>
       <aside class="sidebar" aria-label="運営者情報">

@@ -34,7 +34,7 @@ const profile = `<div class="author-social">
         ${socials}
       </div>`;
 
-module.exports = { header, footer };
+module.exports = { header, footer, profile };
 if (require.main !== module) return;
 
 const files = ['index.html', 'privacy.html', 'disclaimer.html', ...['articles', 'categories'].flatMap(dir =>

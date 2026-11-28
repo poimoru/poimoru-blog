@@ -8,6 +8,7 @@ origin = 'https://poimoru-blog.satorunaoi0731.workers.dev'
 files = Dir.glob('{articles,categories}/*.html') + %w[index.html privacy.html disclaimer.html]
 docs = files.to_h { |file| [file, Nokogiri::HTML(File.read(file))] }
 errors = []
+legacy_placeholders = { 'articles/torima.html' => 1, 'articles/kartie-point.html' => 2 }
 errors << 'Shared header/footer out of sync' unless system('node', 'scripts/sync-site-chrome.cjs', '--check')
 
 def resolve(path)
@@ -24,16 +25,31 @@ rescue URI::InvalidURIError
 end
 
 docs.each do |file, doc|
-  errors << "#{file}: missing title or description" unless doc.at_css('title') && doc.at_css('meta[name=description]')
+  title = doc.at_css('title')&.text.to_s.strip
+  description = doc.at_css('meta[name=description]')&.[]('content').to_s.strip
+  errors << "#{file}: missing title or description" if title.empty? || description.empty?
   errors << "#{file}: missing site header/footer" unless doc.at_css('header.site-header') && doc.at_css('footer.site-footer')
   ids = doc.css('[id]').map { |node| node['id'] }
   errors << "#{file}: duplicate IDs" unless ids.uniq == ids
   if file.start_with?('articles/')
+    share = doc.at_css('meta[property="og:image"]')&.[]('content')
+    canonical = doc.at_css('link[rel=canonical]')&.[]('href')
+    unless share && share.start_with?(origin + '/') && File.file?(resolve(URI(share).path))
+      errors << "#{file}: missing public share image"
+    end
+    errors << "#{file}: wrong or missing shared URL" unless canonical && canonical == doc.at_css('meta[property="og:url"]')&.[]('content')
+    errors << "#{file}: missing shared title" if doc.at_css('meta[property="og:title"]')&.[]('content').to_s.strip.empty?
     covers = doc.css('.article-cover')
     cover_paths = covers.map { |cover| image_path(origin, file, cover) }.compact
     body_images = doc.css('.article-content img').map { |img| image_path(origin, file, img) }.compact
     if covers.size > 1 || !(cover_paths & body_images).empty?
       errors << "#{file}: duplicate article cover"
+    end
+    placeholders = doc.css('.article-content .img-placeholder').size
+    if placeholders > legacy_placeholders.fetch(file, 0) || doc.at_css('.article-content').text.match?(/【下書き】|\bLorem ipsum\b/i)
+      errors << "#{file}: placeholder in public article"
+    elsif placeholders.positive?
+      warn "#{file}: #{placeholders} known historical placeholders"
     end
   end
   doc.css('script[type="application/ld+json"]').each { |node| JSON.parse(node.content) }
