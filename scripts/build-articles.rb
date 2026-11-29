@@ -54,7 +54,8 @@ pages.each do |slug, page|
   { src: image, alt: page.fetch('coverAlt'), class: 'article-cover', width: '1200', height: '630' }.each { |key, value| cover[key.to_s] = value }
   doc.at_css('.article-header').add_child(cover)
   head = doc.at_css('head')
-  ([toc] + extra_styles + ['article-components']).each { |style| head.add_child(%(<link rel="stylesheet" href="/assets/#{style}.css">)) }
+  ([toc] + extra_styles).each { |style| head.add_child(%(<link rel="stylesheet" href="/assets/#{style}.css">)) }
+  head.add_child('<link rel="stylesheet" href="/assets/article-components.css?v=2">')
   if preview
     head.add_child('<meta name="robots" content="noindex,nofollow">')
   else
