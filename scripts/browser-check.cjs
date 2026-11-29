@@ -31,6 +31,14 @@ async function checkLayout(browser, origin, options, label) {
         return { overflow: document.documentElement.scrollWidth > width + 1, escaped };
       });
       assert(!layout.overflow && !layout.escaped, label + ' ' + url + ' has content outside the viewport');
+      if (['/articles/kartie-introduction', '/articles/torima-lottery'].includes(url)) {
+        const notes = page.locator('.article-content .voice > p');
+        assert(await notes.count() > 0, label + ' ' + url + ' is missing article callouts');
+        assert(await notes.evaluateAll(nodes => nodes.every(node =>
+          getComputedStyle(node).borderTopStyle === 'solid' &&
+          getComputedStyle(node, '::before').borderTopStyle === 'solid'
+        )), label + ' ' + url + ' has callouts without a bubble');
+      }
       const images = await page.locator('main img[src], .article-cover').evaluateAll(async nodes => {
         const local = [...new Set(nodes.map(node => node.src))].filter(src => src.startsWith(location.origin));
         return Promise.all(local.map(async src => {
