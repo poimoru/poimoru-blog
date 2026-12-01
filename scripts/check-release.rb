@@ -6,6 +6,8 @@ require 'uri'
 Dir.chdir(File.join(__dir__, '..'))
 origin = 'https://poimoru-blog.satorunaoi0731.workers.dev'
 files = Dir.glob('{articles,categories}/*.html') + %w[index.html privacy.html disclaimer.html]
+unpublished = File.readlines('.assetsignore', chomp: true).grep(%r{\A/articles/[a-z0-9-]+\.html\z}).map { |path| path.delete_prefix('/') }
+files -= unpublished
 docs = files.to_h { |file| [file, Nokogiri::HTML(File.read(file))] }
 errors = []
 legacy_placeholders = { 'articles/torima.html' => 1, 'articles/kartie-point.html' => 2 }
@@ -59,7 +61,7 @@ docs.each do |file, doc|
     url = URI.join("#{origin}/#{file}", raw)
     next if url.host != URI(origin).host
     path = resolve(url.path)
-    if !File.file?(path)
+    if !File.file?(path) || unpublished.include?(path)
       errors << "#{file}: missing #{raw}"
     elsif url.fragment && docs[path] && !docs[path].css('[id]').any? { |item| item['id'] == url.fragment }
       errors << "#{file}: missing anchor #{raw}"

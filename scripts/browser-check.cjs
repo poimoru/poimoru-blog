@@ -64,9 +64,9 @@ async function checkOperations(browser, origin) {
     await page.locator('.hamburger').click();
     assert.equal(await page.locator('.hamburger').getAttribute('aria-expanded'), 'true');
     await page.goto(origin + '/categories/');
-    await page.locator('#query').fill('カルティ');
+    await page.locator('#query').fill('トリマ');
     assert(await page.locator('#results .story').count() > 0);
-    assert((await page.locator('#results').innerText()).includes('カルティ'));
+    assert((await page.locator('#results').innerText()).includes('トリマ'));
     await page.locator('#query').fill('NO_MATCH_8A63');
     assert.equal(await page.locator('#results .story').count(), 0);
     await page.locator('#reset').click();

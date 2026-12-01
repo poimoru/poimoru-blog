@@ -4,7 +4,7 @@ const PoimoruCatalog = (() => {
   const categories = [['all', 'すべて'], ['steps', '歩数'], ['travel', '移動'],
     ['idle', '放置'], ['points', 'ポイントサイト'], ['other', 'その他']];
   const names = new Map(categories);
-  const stories = [
+  const allStories = [
     ['kartie-introduction', 'カルティポイントの始め方と貯め方｜交換条件と使い方', '2026-11-26', ['steps', 'travel'], '歩数・移動・食事・睡眠での貯め方や交換条件、広告回数別の月間獲得額を紹介します。'],
     ['torima-introduction', 'トリマは月いくら貯まる？始め方・マイルの貯め方と交換条件', '2026-12-02', ['steps', 'travel'], '歩数・移動・チェックイン・レシートでの貯め方と、広告の回数別の月額、交換条件を紹介します。'],
     ['torima-lottery', 'トリマのガチャ確率は？3万回以上の実測結果とWチャンスの当選率', '2026-11-17', ['steps', 'travel'], 'ガチャ38,543回の当選結果と、基本報酬込みで何円相当になるかを検証しました。'],
@@ -14,6 +14,8 @@ const PoimoruCatalog = (() => {
     ['linewalk', 'LINE WALKの稼ぎ方とアイテムの使いどころ', '2026-06-07', ['steps', 'travel', 'idle'], 'コインの貯め方と、アイテムの損益分岐を解説します。'],
     ['kartie-point', 'カルティポイントのスピンを実測', '2026-06-07', ['steps', 'travel'], 'スピン1,251回の記録から、当選率と再チャレンジの期待値を検証しました。']
   ].sort((a, b) => b[2].localeCompare(a[2]));
+  const unpublished = new Set(['kartie-introduction', 'kartie-point', 'chokkinzu', 'linewalk', 'odipo']);
+  const stories = allStories.filter(([id]) => !unpublished.has(id));
   const available = categories.filter(([id]) => id === 'all' || stories.some(story => story[3].includes(id)));
   const categoryUrl = id => '/categories/' + (id === 'all' ? '' : id);
   const articleUrl = id => '/articles/' + id;
@@ -32,7 +34,7 @@ const PoimoruCatalog = (() => {
         </div>
       </a>
     </article>`;
-  return { categories, names, stories, available, categoryUrl, articleUrl, imageUrl, escape, thumbnail, time, card };
+  return { categories, names, allStories, stories, available, categoryUrl, articleUrl, imageUrl, escape, thumbnail, time, card };
 })();
 
 if (typeof module !== 'undefined') module.exports = PoimoruCatalog;
