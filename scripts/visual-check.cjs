@@ -63,6 +63,14 @@ async function capture(browser, origin, url, viewport, check) {
     for (const [part, selector] of [['header', '.site-header'], ['footer', '.site-footer']]) {
       const region = page.locator(selector);
       assert.equal(await region.count(), 1, url + ' ' + part + ' count');
+      if (part === 'footer') {
+        // Related-card heights can shift the footer onto a fractional pixel.
+        await region.evaluate(node => {
+          const y = node.getBoundingClientRect().top;
+          node.style.position = 'relative';
+          node.style.top = (Math.floor(y) - y) + 'px';
+        });
+      }
       images[part] = await region.screenshot({ animations: 'disabled' });
     }
     if (url === '/articles/kartie-introduction') {
