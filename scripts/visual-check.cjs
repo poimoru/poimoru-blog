@@ -9,6 +9,11 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.json':
 const pages = ['/', '/articles/kartie-introduction', '/articles/torima-lottery'];
 const viewports = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } };
 const output = path.resolve(process.env.VISUAL_OUTPUT || '/tmp/poimoru-visual');
+const screenshotOptions = {
+  animations: 'disabled',
+  // Scroll-dependent controls are checked separately, not as part of these regions.
+  style: '.back-to-top, .article-floating { visibility: hidden !important; }'
+};
 const componentSample = `
   <h2>記事の見出し</h2><p>本文の文字サイズと余白を確認します。</p>
   <table class="kartie-verdict article-verdict">
@@ -63,25 +68,31 @@ async function capture(browser, origin, url, viewport, check) {
     for (const [part, selector] of [['header', '.site-header'], ['footer', '.site-footer']]) {
       const region = page.locator(selector);
       assert.equal(await region.count(), 1, url + ' ' + part + ' count');
-      if (part === 'footer') {
-        // Related-card heights can shift the footer onto a fractional pixel.
-        await region.evaluate(node => {
-          const y = node.getBoundingClientRect().top;
-          node.style.position = 'relative';
-          node.style.top = (Math.floor(y) - y) + 'px';
-        });
-      }
-      images[part] = await region.screenshot({ animations: 'disabled' });
+      if (part === 'footer') await alignSnapshot(region);
+      images[part] = await region.screenshot(screenshotOptions);
     }
     if (url === '/articles/kartie-introduction') {
       const article = page.locator('.article-content');
       await article.evaluate((node, sample) => { node.innerHTML = sample; }, componentSample);
-      images.components = await article.screenshot({ animations: 'disabled' });
+      await alignSnapshot(article);
+      images.components = await article.screenshot({
+        ...screenshotOptions,
+        style: screenshotOptions.style + ' .article-next { visibility: hidden !important; }'
+      });
     }
     return images;
   } finally {
     await page.close();
   }
+}
+
+async function alignSnapshot(region) {
+  // Changes in surrounding content must not shift the region onto a subpixel.
+  await region.evaluate(node => {
+    const y = node.getBoundingClientRect().top;
+    node.style.position = 'relative';
+    node.style.top = (Math.floor(y) - y) + 'px';
+  });
 }
 
 async function main() {
