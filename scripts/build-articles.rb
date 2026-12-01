@@ -14,9 +14,9 @@ source = 'content/articles'
 pages = JSON.parse(File.read("#{source}/pages.json"))
 chrome, status = Open3.capture2('node', '-e', <<~JS)
   const { header, footer, profile } = require('./scripts/sync-site-chrome.cjs');
-  const { stories, articleUrl, imageUrl } = require('./assets/stories.js');
+  const { allStories, articleUrl, imageUrl } = require('./assets/stories.js');
   process.stdout.write(JSON.stringify({ header: header(false, false), footer, profile,
-    routes: Object.fromEntries(stories.map(([id]) => [id, [articleUrl(id), imageUrl(id)]])) }));
+    routes: Object.fromEntries(allStories.map(([id]) => [id, [articleUrl(id), imageUrl(id)]])) }));
 JS
 abort 'Could not load shared site settings' unless status.success?
 chrome = JSON.parse(chrome)

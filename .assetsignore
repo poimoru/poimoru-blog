@@ -33,6 +33,12 @@
 !/categories/*.html
 !/articles/
 !/articles/*.html
+# Temporarily unpublished; keep article sources and generated HTML in Git.
+/articles/kartie-introduction.html
+/articles/kartie-point.html
+/articles/chokkinzu.html
+/articles/linewalk.html
+/articles/odipo.html
 !/articles/images/
 !/articles/images/*.png
 !/articles/images/*.svg
