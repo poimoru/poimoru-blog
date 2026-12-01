@@ -23,6 +23,7 @@ chrome = JSON.parse(chrome)
 template = File.read('scripts/article-template.html')
 variants = {
   'introduction' => ['torima-intro-toc', []],
+  'torima-introduction' => ['torima-intro-toc', ['torima-introduction']],
   'research' => ['torima-toc', ['torima-download']]
 }
 out = preview ? 'previews' : 'articles'
@@ -69,6 +70,7 @@ pages.each do |slug, page|
     data = { '@context' => 'https://schema.org', '@type' => 'Article', headline: page.fetch('title'),
              description: page.fetch('description'), mainEntityOfPage: url, image: origin + image,
              inLanguage: 'ja', author: { '@type' => 'Person', name: 'ポイモル' } }
+    %w[datePublished dateModified].each { |key| data[key] = page[key] if page.key?(key) }
     head.add_child(%(<script type="application/ld+json">#{JSON.generate(data).gsub('<', '\\u003c')}</script>))
   end
   doc.at_css('body').add_child(%(<script src="/assets/#{toc}.js" defer></script>))
