@@ -14,7 +14,7 @@ const PoimoruCatalog = (() => {
     ['linewalk', 'LINE WALKの稼ぎ方とアイテムの使いどころ', '2026-06-07', ['steps', 'travel', 'idle'], 'コインの貯め方と、アイテムの損益分岐を解説します。'],
     ['kartie-point', 'カルティポイントのスピンを実測', '2026-06-07', ['steps', 'travel'], 'スピン1,251回の記録から、当選率と再チャレンジの期待値を検証しました。']
   ].sort((a, b) => b[2].localeCompare(a[2]));
-  const unpublished = new Set(['kartie-introduction', 'kartie-point', 'chokkinzu', 'linewalk', 'odipo']);
+  const unpublished = new Set(['kartie-introduction', 'kartie-point', 'chokkinzu', 'linewalk', 'odipo', 'torima']);
   const stories = allStories.filter(([id]) => !unpublished.has(id));
   const available = categories.filter(([id]) => id === 'all' || stories.some(story => story[3].includes(id)));
   const categoryUrl = id => '/categories/' + (id === 'all' ? '' : id);
