@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const origin = 'https://poimoru.com';
 const standard = ['index.html', 'categories/index.html', 'categories/steps.html', 'categories/travel.html',
-  'categories/idle.html', 'privacy.html', 'assets/site.js', 'assets/chrome.css', 'robots.txt', 'sitemap.xml', 'assets/stories.js', 'assets/progress.json'];
+  'categories/idle.html', 'privacy.html', 'robots.txt', 'sitemap.xml', 'assets/stories.js', 'assets/progress.json'];
 const requested = process.argv.slice(2);
 const defaultArticles = ['articles/torima-introduction.html', 'articles/torima-lottery.html'];
 const files = [...new Set([...standard, ...(requested.length ? requested : defaultArticles)])];
