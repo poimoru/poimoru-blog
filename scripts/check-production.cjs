@@ -3,11 +3,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const origin = 'https://poimoru-blog.satorunaoi0731.workers.dev';
+const origin = 'https://poimoru.com';
 const standard = ['index.html', 'categories/index.html', 'categories/steps.html', 'categories/travel.html',
-  'categories/idle.html', 'sitemap.xml', 'assets/stories.js', 'assets/progress.json'];
+  'categories/idle.html', 'robots.txt', 'sitemap.xml', 'assets/stories.js', 'assets/progress.json'];
 const requested = process.argv.slice(2);
-const files = [...new Set([...standard, ...(requested.length ? requested : ['articles/kartie-introduction.html', 'articles/torima-lottery.html'])])];
+const defaultArticles = ['articles/torima-introduction.html', 'articles/torima-lottery.html'];
+const files = [...new Set([...standard, ...(requested.length ? requested : defaultArticles)])];
+const unpublished = fs.readFileSync(path.join(root, '.assetsignore'), 'utf8').split(/\r?\n/)
+  .filter(line => /^\/articles\/[a-z0-9-]+\.html$/.test(line));
+const privatePaths = [...unpublished.flatMap(file => [file, file.replace(/\.html$/, '')]),
+  '/content/articles/pages.json', '/previews/kartie-introduction.html', '/scripts/build-articles.rb'];
 const assets = [];
 for (const file of files.filter(name => /^articles\/[a-z0-9-]+\.html$/.test(name))) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -16,7 +21,7 @@ for (const file of files.filter(name => /^articles\/[a-z0-9-]+\.html$/.test(name
   }
 }
 function publicUrl(file) {
-  assert(/^(?:index\.html|sitemap\.xml|(?:articles|categories|assets)\/[a-z0-9./_-]+)$/.test(file) && !file.includes('..'), 'Not a public file: ' + file);
+  assert(/^(?:index\.html|robots\.txt|sitemap\.xml|(?:articles|categories|assets)\/[a-z0-9./_-]+)$/.test(file) && !file.includes('..'), 'Not a public file: ' + file);
   return new URL('/' + file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''), origin);
 }
 async function main() {
@@ -28,9 +33,9 @@ async function main() {
     if (file === 'index.html') assert(response.headers.has('content-security-policy'), 'Missing browser policy');
     console.log('Verified ' + url.pathname);
   }
-  for (const file of ['/content/articles/pages.json', '/previews/kartie-introduction.html', '/scripts/build-articles.rb']) {
-    const response = await fetch(origin + file, { signal: AbortSignal.timeout(15000) });
-    assert.equal(response.status, 404, 'Internal file must not be served: ' + file);
+  for (const file of privatePaths) {
+    const response = await fetch(origin + file, { signal: AbortSignal.timeout(15000), redirect: 'manual' });
+    assert.equal(response.status, 404, 'Non-public path must return 404: ' + file);
     await response.body?.cancel();
   }
 }

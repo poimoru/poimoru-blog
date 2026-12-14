@@ -9,7 +9,7 @@ check = ARGV.delete('--check')
 preview = ARGV.delete('--preview')
 abort 'Usage: ruby scripts/build-articles.rb [--check | --preview]' if !ARGV.empty? || (check && preview)
 
-origin = 'https://poimoru-blog.satorunaoi0731.workers.dev'
+origin = 'https://poimoru.com'
 source = 'content/articles'
 pages = JSON.parse(File.read("#{source}/pages.json"))
 chrome, status = Open3.capture2('node', '-e', <<~JS)
