@@ -106,8 +106,10 @@ async function main() {
       await checkLayout(chrome, site.url, { viewport: { width, height: 900 } }, 'Chromium ' + width);
     }
     await checkOperations(chrome, site.url);
+    await require('./check-consent.cjs')(chrome, site.url);
     if (process.env.SKIP_WEBKIT !== '1') {
       safari = await webkit.launch();
+      await require('./check-consent.cjs')(safari, site.url);
       await checkLayout(safari, site.url, devices['iPhone 13'], 'WebKit iPhone emulation');
     } else console.warn('WebKit not run');
     assert(existsSync('assets/progress.json'));

@@ -189,3 +189,27 @@
 @media (prefers-reduced-motion: reduce) {
   .site-header { transition: none; }
 }
+
+#analytics-settings {
+  padding: 18px max(20px, (100% - 760px) / 2);
+  background: #f1f7f5;
+  color: #243d3b;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+#analytics-settings [role=status] { margin-left: .5em; color: #125d59; }
+#analytics-settings p { margin: 6px 0; }
+#analytics-settings a { color: #005e59; text-decoration: underline; }
+#analytics-settings button {
+  margin: 8px 10px 0 0;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid #176b67;
+  border-radius: 6px;
+  color: #105854;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+}
+#analytics-settings button:hover { background: #e0efec; }
