@@ -4,7 +4,7 @@ require 'pathname'
 require 'uri'
 
 Dir.chdir(File.join(__dir__, '..'))
-origin = 'https://poimoru-blog.satorunaoi0731.workers.dev'
+origin = 'https://poimoru.com'
 files = Dir.glob('{articles,categories}/*.html') + %w[index.html privacy.html disclaimer.html]
 unpublished = File.readlines('.assetsignore', chomp: true).grep(%r{\A/articles/[a-z0-9-]+\.html\z}).map { |path| path.delete_prefix('/') }
 files -= unpublished
@@ -72,8 +72,11 @@ docs.each do |file, doc|
 end
 
 locs = Nokogiri::XML(File.read('sitemap.xml')) { |config| config.strict }.remove_namespaces!.css('loc').map(&:text)
+robots_sitemaps = File.readlines('robots.txt', chomp: true).map { |line| line[/^Sitemap:\s*(\S+)\s*$/i, 1] }.compact
+errors << 'robots.txt: wrong sitemap URL' unless robots_sitemaps == ["#{origin}/sitemap.xml"]
 errors << 'sitemap: duplicate locations' unless locs.uniq == locs
 locs.each do |loc|
+  errors << "#{loc}: wrong sitemap origin" unless loc.start_with?(origin + '/')
   doc = docs[resolve(URI(loc).path)]
   errors << "#{loc}: sitemap/canonical mismatch" unless doc && doc.at_css('link[rel=canonical]')&.[]('href') == loc
   errors << "#{loc}: noindex in sitemap" if doc && doc.at_css('meta[name=robots]')&.[]('content')&.include?('noindex')

@@ -8,7 +8,7 @@ links = paths.flat_map do |file|
   Nokogiri::HTML(File.read(file)).css('a[href], img[src]').map { |node| node['href'] || node['src'] }
 end.select do |url|
   uri = URI.parse(url)
-  ['http', 'https'].include?(uri.scheme) && uri.host != 'poimoru-blog.satorunaoi0731.workers.dev'
+  ['http', 'https'].include?(uri.scheme) && uri.host != 'poimoru.com'
 rescue URI::InvalidURIError
   false
 end.uniq

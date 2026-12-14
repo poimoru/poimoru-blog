@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://poimoru-blog.satorunaoi0731.workers.dev/</loc><lastmod>2026-07-28</lastmod></url>
-  <url><loc>https://poimoru-blog.satorunaoi0731.workers.dev/categories/</loc></url>
-  <url><loc>https://poimoru-blog.satorunaoi0731.workers.dev/categories/steps</loc></url>
-  <url><loc>https://poimoru-blog.satorunaoi0731.workers.dev/categories/travel</loc></url>
-  <url><loc>https://poimoru-blog.satorunaoi0731.workers.dev/articles/torima-introduction</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://poimoru-blog.satorunaoi0731.workers.dev/articles/torima-lottery</loc></url>
+  <url><loc>https://poimoru.com/</loc><lastmod>2026-07-28</lastmod></url>
+  <url><loc>https://poimoru.com/categories/</loc></url>
+  <url><loc>https://poimoru.com/categories/steps</loc></url>
+  <url><loc>https://poimoru.com/categories/travel</loc></url>
+  <url><loc>https://poimoru.com/articles/torima-introduction</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://poimoru.com/articles/torima-lottery</loc></url>
 </urlset>
