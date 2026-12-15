@@ -58,7 +58,15 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       country = region;
       enabled = flag;
       loads = gate = 0;
-      await page.goto(new URL(path, site).href, { waitUntil: 'networkidle' });
+      // Network idle alone can precede execution of deferred scripts on a busy runner.
+      const checks = [];
+      if (calls) {
+        const event = region === 'error' ? 'requestfailed' : 'requestfinished';
+        checks.push(page.waitForEvent(event, req => req.url() === site + '/gtm-eligibility'));
+      }
+      await Promise.all([page.goto(new URL(path, site).href, { waitUntil: 'load' }), ...checks]);
+      if (expected) await page.waitForFunction(() => window.gtmLoaded === true);
+      await page.waitForLoadState('networkidle');
       assert.deepEqual([gate, loads], [calls, expected], String(region) + path);
       assert.equal(await page.locator('iframe').count(), 0);
       assert.doesNotMatch((await page.locator('noscript').allTextContents()).join(''), /iframe|googletagmanager/i);
