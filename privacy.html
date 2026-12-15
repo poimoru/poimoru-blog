@@ -45,13 +45,29 @@
     <p>当サイトは、お問い合わせ等で氏名・メールアドレス等をご提供いただく場合を除き、原則として個人を特定する情報を収集しません。</p>
 
     <h2 id="analytics">2. アクセス解析・外部送信</h2>
-    <p>ここで説明するのは、このサイトを閲覧したときの情報です。記事に掲載しているポイ活アプリの実測記録とは別に扱います。</p>
+    <p>当サイトでは、記事やサイトの使いやすさを改善するため、次のアクセス解析ツールを利用しています。</p>
     <ul>
+      <li><a href="#ga4">Google Analytics 4</a></li>
+      <li><a href="#clarity">Microsoft Clarity</a></li>
       <li><a href="#cloudflare">Cloudflare Web Analytics</a>（現在の配信環境）</li>
-      <li><a href="#ga4">Google アナリティクス 4</a>（導入準備中）</li>
-      <li><a href="#clarity">Microsoft Clarity</a>（導入準備中）</li>
     </ul>
-    <p>現在、当サイトでは Google タグ マネージャー（GTM）、Google アナリティクス 4（GA4）、Microsoft Clarity を読み込んでいません。GA4 と Clarity への情報送信は開始していません。以下の導入予定は、計測開始時に実際の設定に合わせて更新します。</p>
+    <p>Google Analytics 4 と Microsoft Clarity の対象は、日本国内からのアクセスと判定できた場合に限ります。</p>
+
+    <h3 id="ga4">Google Analytics 4（Google）</h3>
+    <p>閲覧したページや流入元などの情報をGoogleに送信し、どの記事が読まれているかを集計します。</p>
+    <ul>
+      <li><strong>送信先</strong>　Google LLC（<a href="https://policies.google.com/privacy?hl=ja">プライバシーポリシー</a>）</li>
+      <li><strong>その他の送信情報</strong>　端末やブラウザの種類、Cookie などによる識別子です。解析ツールの読み込み時にも、IP アドレスなどが Google に送信されます。</li>
+      <li><strong>無効化方法</strong>　対応ブラウザに<a href="https://tools.google.com/dlpage/gaoptout?hl=ja">Google アナリティクス オプトアウト アドオン</a>をインストールしてください。ほかの解析ツールには適用されません。</li>
+    </ul>
+
+    <h3 id="clarity">Microsoft Clarity（Microsoft）</h3>
+    <p>クリックやスクロールなどの操作情報をMicrosoftに送信し、ページの見やすさや使いやすさの改善に活用します。</p>
+    <ul>
+      <li><strong>送信先</strong>　Microsoft Corporation（<a href="https://privacy.microsoft.com/ja-jp/privacystatement">プライバシーに関する声明</a>）</li>
+      <li><strong>その他の送信情報</strong>　閲覧ページ、Cookie などによる識別子、操作を録画のように再生するための記録です。ページ内の文字や画像は厳格なマスキングで隠します。</li>
+      <li><strong>無効化方法</strong>　対応ブラウザで Global Privacy Control（GPC）を有効にするか、利用できる地域では<a href="https://optout.aboutads.info/">WebChoices</a>で Microsoft を選んでください。Cookie の制限だけでは通信が止まらない場合があります。<a href="https://learn.microsoft.com/en-us/clarity/faq">Microsoft の案内</a>もご覧ください。</li>
+    </ul>
 
     <h3 id="cloudflare">Cloudflare Web Analytics（現在の配信環境）</h3>
     <p>当サイトは Cloudflare を通じて配信しています。Cloudflare Web Analytics を利用する場合の取り扱いは次のとおりです。</p>
@@ -60,22 +76,6 @@
       <li><strong>送信する情報</strong>　閲覧したページ、参照元、ブラウザの種類、ページの読み込み時間などです。この解析に Cookie は使いません。</li>
       <li><strong>利用目的</strong>　よく読まれるページや表示に時間がかかるページを把握し、サイトを改善します。</li>
       <li><strong>無効化方法</strong>　コンテンツブロッカーで解析用スクリプトの読み込みを制限できます。サイトの配信に伴う Cloudflare 側の集計は、この方法では止まりません。<a href="https://developers.cloudflare.com/web-analytics/faq/">Cloudflare のよくある質問</a>もご覧ください。</li>
-    </ul>
-
-    <h3 id="ga4">Google アナリティクス 4（導入準備中）</h3>
-    <ul>
-      <li><strong>送信先</strong>　Google LLC（<a href="https://policies.google.com/privacy?hl=ja">プライバシーポリシー</a>）</li>
-      <li><strong>送信予定の情報</strong>　閲覧したページ、流入元、端末やブラウザの種類、Cookie などによる識別子です。</li>
-      <li><strong>利用目的</strong>　どこからサイトを訪れ、どの記事を読んだかを集計し、記事の案内や構成を改善します。</li>
-      <li><strong>無効化方法</strong>　対応ブラウザでは、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja">Google アナリティクス オプトアウト アドオン</a>を利用できます。ほかの解析ツールには適用されません。</li>
-    </ul>
-
-    <h3 id="clarity">Microsoft Clarity（導入準備中）</h3>
-    <ul>
-      <li><strong>送信先</strong>　Microsoft Corporation（<a href="https://privacy.microsoft.com/ja-jp/privacystatement">プライバシーに関する声明</a>）</li>
-      <li><strong>送信予定の情報</strong>　閲覧したページ、クリックやタップの位置、スクロール、ページ内の操作を録画のように再生するための記録、Cookie などによる識別子です。ページの内容を隠す厳格なマスキングを維持します。</li>
-      <li><strong>利用目的</strong>　操作の再生や、よく押される箇所を色で示すヒートマップを使い、読みにくい箇所や操作に迷いやすい箇所を改善します。</li>
-      <li><strong>無効化方法</strong>　<a href="https://learn.microsoft.com/en-us/clarity/faq">Microsoft の案内</a>に従い、利用できる地域では<a href="https://optout.aboutads.info/">WebChoices</a>で Microsoft を選んでオプトアウトできます。対応ブラウザでは Global Privacy Control（GPC）も利用できます。Cookie を制限するだけでは Clarity への通信がすべて止まるとは限りません。</li>
     </ul>
 
     <h2>3. アフィリエイトプログラム・招待コードについて</h2>
