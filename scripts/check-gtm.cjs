@@ -17,6 +17,15 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
   const src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TGBGCGT5';
   const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
   const page = await context.newPage();
+  // Observe fetch settlement in the page, including a blocked or failed POST.
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = (...args) => {
+      const result = original(...args);
+      if (args[0] !== '/gtm-eligibility') return result;
+      return result.finally(() => { window.gateSettled = true; });
+    };
+  });
   const unexpected = [];
   let country, gate, loads, enabled;
   await context.route('**/*', async route => {
@@ -59,12 +68,8 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       enabled = flag;
       loads = gate = 0;
       // Network idle alone can precede execution of deferred scripts on a busy runner.
-      const checks = [];
-      if (calls) {
-        const event = region === 'error' ? 'requestfailed' : 'requestfinished';
-        checks.push(page.waitForEvent(event, req => req.url() === site + '/gtm-eligibility'));
-      }
-      await Promise.all([page.goto(new URL(path, site).href, { waitUntil: 'load' }), ...checks]);
+      await page.goto(new URL(path, site).href, { waitUntil: 'load' });
+      if (calls) await page.waitForFunction(() => window.gateSettled === true);
       if (expected) await page.waitForFunction(() => window.gtmLoaded === true);
       await page.waitForLoadState('networkidle');
       assert.deepEqual([gate, loads], [calls, expected], String(region) + path);
