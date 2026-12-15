@@ -5,7 +5,11 @@
   "observability": {
     "enabled": true
   },
+  "main": "worker.mjs",
+  "vars": { "GTM_JP": "disabled" },
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/gtm-eligibility"],
     "directory": "."
   },
   "compatibility_flags": [

@@ -16,6 +16,12 @@ module.exports = async function checkPrivacy(browser, origin, options) {
       if (!font && !icon) unexpected.push(url.origin);
       return route.abort();
     }
+    if (url.pathname === '/gtm-eligibility' && request.method() === 'POST') {
+      const { default: worker } = await import('../worker.mjs');
+      const req = new Request(url, { method: 'POST', headers: request.headers() });
+      const res = await worker.fetch(req, JSON.parse(require('node:fs').readFileSync('wrangler.jsonc')).vars);
+      return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers) });
+    }
     if (request.method() !== 'GET' || /^(?:ping|eventsource)$/.test(request.resourceType())) {
       unexpected.push(url.pathname);
       return route.abort();
