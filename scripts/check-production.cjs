@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const origin = 'https://poimoru.com';
 const standard = ['index.html', 'categories/index.html', 'categories/steps.html', 'categories/travel.html',
-  'categories/idle.html', 'robots.txt', 'sitemap.xml', 'assets/stories.js', 'assets/progress.json'];
+  'categories/idle.html', 'privacy.html', 'robots.txt', 'sitemap.xml', 'assets/stories.js', 'assets/progress.json'];
 const requested = process.argv.slice(2);
 const defaultArticles = ['articles/torima-introduction.html', 'articles/torima-lottery.html'];
 const files = [...new Set([...standard, ...(requested.length ? requested : defaultArticles)])];
@@ -21,7 +21,7 @@ for (const file of files.filter(name => /^articles\/[a-z0-9-]+\.html$/.test(name
   }
 }
 function publicUrl(file) {
-  assert(/^(?:index\.html|robots\.txt|sitemap\.xml|(?:articles|categories|assets)\/[a-z0-9./_-]+)$/.test(file) && !file.includes('..'), 'Not a public file: ' + file);
+  assert(/^(?:index\.html|privacy\.html|robots\.txt|sitemap\.xml|(?:articles|categories|assets)\/[a-z0-9./_-]+)$/.test(file) && !file.includes('..'), 'Not a public file: ' + file);
   return new URL('/' + file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''), origin);
 }
 async function main() {
