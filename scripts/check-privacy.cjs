@@ -53,24 +53,14 @@ module.exports = async function checkPrivacy(browser, origin, options) {
       await page.locator('footer').getByRole('link', { name: 'プライバシーポリシー' }).click();
       await page.waitForURL(/\/privacy(?:\.html)?$/);
       await verifyPage();
-      assert.equal(await page.locator('#analytics').innerText(), '2. アクセス解析・外部送信');
+      assert.equal(await page.locator('#analytics').innerText(), 'アクセス解析・外部送信');
       const policy = await page.locator('main').innerText();
-      assert.doesNotMatch(policy, /導入予定|準備中|GTM|タグ マネージャー/);
-      assert.match(policy, /日本国内/);
-      assert.match(policy, /録画.*マスキング/);
-      for (const id of ['cloudflare', 'ga4', 'clarity']) {
-        await page.locator('main a[href="#' + id + '"]').click();
-        await page.waitForURL('**#' + id);
-        const list = page.locator('#' + id + ' + ul, #' + id + ' + p + ul');
-        assert.equal(await list.locator('li').count(), id === 'cloudflare' ? 4 : 3);
-        if (id !== 'cloudflare') {
-          const purpose = await page.locator('#' + id + ' + p').innerText();
-          assert.match(purpose, id === 'ga4' ? /流入元.*Googleに送信.*集計/ : /スクロール.*Microsoftに送信.*改善/);
-        }
-        assert.match(await list.innerText(), /送信先.*(Google LLC|Microsoft Corporation|Cloudflare, Inc\.)/);
-        assert.match(await list.innerText(), /無効化方法/);
-        assert(await list.locator('a[href^="https://"]').count() >= 2);
-      }
+      assert.doesNotMatch(policy, /導入予定|準備中|GTM|タグ マネージャー|日本国内からのアクセスと判定/);
+      assert.match(policy, /Google Analytics 4.*流入元.*Cookie.*Googleに送信/);
+      assert.match(policy, /Microsoft Clarity.*クリック.*Cookie.*Microsoftに送信.*マスキング/);
+      assert.match(policy, /Cloudflare Web Analytics.*Cookieを使わず/);
+      assert.match(policy, /オプトアウト/);
+      assert.equal(await page.locator('main a, main strong, main b, main ul, main ol, main img').count(), 0);
     }
     await verifyPage();
     console.log(browser.browserType().name(), options.viewport.width, 'footer links OK, no consent UI or new analytics');
