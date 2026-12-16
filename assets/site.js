@@ -190,12 +190,14 @@
 
 // A static page may be shared across regions. Check each navigation separately.
 (async function () {
+  const fixedPages = ['/', '/categories/', '/categories/steps', '/categories/travel'];
+  const articlePath = /^\/articles\/[a-z0-9-]+$/;
   if (location.origin !== 'https://poimoru.com' || window.top !== window ||
       location.search || /gtm_|preview|tagassistant/i.test(location.hash) ||
-      !['/', '/categories/', '/categories/steps', '/categories/travel',
-        '/articles/torima-introduction', '/articles/torima-lottery'].includes(location.pathname)) return;
+      (!fixedPages.includes(location.pathname) && !articlePath.test(location.pathname))) return;
   try {
     const response = await fetch('/gtm-eligibility', {
+      headers: { 'X-Poimoru-Page': location.pathname },
       method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', mode: 'same-origin'
     });
     if (response.status !== 204 || response.headers.get('X-GTM-Allowed') !== '1' ||
