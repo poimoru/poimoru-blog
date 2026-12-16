@@ -7,11 +7,14 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
   assert.equal(config.main, 'worker.mjs');
   assert.deepEqual(config.assets.run_worker_first, ['/gtm-eligibility']);
   const site = 'https://poimoru.com';
-  assert.equal(config.vars.GTM_JP, 'disabled');
+  assert.equal(config.vars.GTM_JP, 'enabled');
+  const jp = new Request(site + '/gtm-eligibility', { method: 'POST', headers: { Origin: site } });
+  jp.cf = { country: 'JP' };
+  assert.equal((await worker.fetch(jp, config.vars)).headers.get('X-GTM-Allowed'), '1');
   for (const host of ['https://preview.example.workers.dev', site]) {
     const req = new Request(host + '/gtm-eligibility', { method: 'POST', headers: { Origin: host } });
     req.cf = { country: 'JP' };
-    const res = await worker.fetch(req, host === site ? config.vars : { GTM_JP: 'enabled' });
+    const res = await worker.fetch(req, { GTM_JP: host === site ? 'disabled' : 'enabled' });
     assert.equal(res.headers.get('X-GTM-Allowed'), '0');
   }
   const src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TGBGCGT5';
@@ -77,6 +80,7 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       assert.doesNotMatch((await page.locator('noscript').allTextContents()).join(''), /iframe|googletagmanager/i);
       assert.equal(await page.locator('script[src="' + src + '"]').count(), expected);
       assert.equal(await page.evaluate(() => Boolean(window.gtmLoaded)), Boolean(expected));
+      assert.equal(await page.evaluate(() => (window.dataLayer || []).filter(x => x?.event === 'poimoru_analytics_eligible').length), expected);
       assert.deepEqual(unexpected, []);
       assert.deepEqual(await context.cookies(), []);
     }

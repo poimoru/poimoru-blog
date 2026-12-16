@@ -202,6 +202,7 @@
         document.querySelector('script[src^="https://www.googletagmanager.com/"]')) return;
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    window.dataLayer.push({ event: 'poimoru_analytics_eligible' });
     const script = document.createElement('script');
     script.async = true;
     script.referrerPolicy = 'no-referrer';
