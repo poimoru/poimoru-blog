@@ -63,7 +63,23 @@ module.exports = async function checkPrivacy(browser, origin, options) {
       assert.equal(await page.locator('main a, main strong, main b, main ul, main ol, main img').count(), 0);
     }
     await verifyPage();
-    console.log(browser.browserType().name(), options.viewport.width, 'footer links OK, no consent UI or new analytics');
+    // Legal pages use the same typography and spacing on each viewport.
+    async function legalStyle() {
+      return page.locator('main > .article-content').evaluate(body => {
+        const keys = ['fontSize', 'fontWeight', 'lineHeight', 'color', 'backgroundColor',
+          'paddingTop', 'paddingLeft', 'marginTop', 'marginBottom', 'borderLeftWidth'];
+        return ['h1', 'p.updated', 'h2', 'h2 + p'].map(selector => {
+          const element = body.querySelector(selector);
+          const styles = getComputedStyle(element);
+          return keys.map(key => styles[key]);
+        });
+      });
+    }
+    const privacyStyle = await legalStyle();
+    await page.goto(site + '/disclaimer');
+    await verifyPage();
+    assert.deepEqual(await legalStyle(), privacyStyle);
+    console.log(browser.browserType().name(), options.viewport.width, 'legal pages share a layout; tags absent');
   } finally {
     await context.unrouteAll({ behavior: 'wait' });
     await context.close();
