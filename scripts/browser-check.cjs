@@ -108,10 +108,12 @@ async function main() {
     await checkOperations(chrome, site.url);
     for (const width of [1280, 375]) {
       await require('./check-privacy.cjs')(chrome, site.url, { viewport: { width, height: 844 } });
+      await require('./check-gtm.cjs')(chrome, site.url, { viewport: { width, height: 844 } });
     }
     if (process.env.SKIP_WEBKIT !== '1') {
       safari = await webkit.launch();
       await require('./check-privacy.cjs')(safari, site.url, devices['iPhone 13']);
+      await require('./check-gtm.cjs')(safari, site.url, devices['iPhone 13']);
       await checkLayout(safari, site.url, devices['iPhone 13'], 'WebKit iPhone emulation');
     } else console.warn('WebKit not run');
     assert(existsSync('assets/progress.json'));

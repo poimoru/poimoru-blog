@@ -1,0 +1,92 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+
+module.exports = async function checkGtm(browser, origin, options, payload = 'window.gtmLoaded = true;') {
+  const { default: worker } = await import('../worker.mjs');
+  const config = JSON.parse(readFileSync('wrangler.jsonc'));
+  assert.equal(config.main, 'worker.mjs');
+  assert.deepEqual(config.assets.run_worker_first, ['/gtm-eligibility']);
+  const site = 'https://poimoru.com';
+  assert.equal(config.vars.GTM_JP, 'enabled');
+  const jp = new Request(site + '/gtm-eligibility', { method: 'POST', headers: { Origin: site } });
+  jp.cf = { country: 'JP' };
+  assert.equal((await worker.fetch(jp, config.vars)).headers.get('X-GTM-Allowed'), '1');
+  for (const host of ['https://preview.example.workers.dev', site]) {
+    const req = new Request(host + '/gtm-eligibility', { method: 'POST', headers: { Origin: host } });
+    req.cf = { country: 'JP' };
+    const res = await worker.fetch(req, { GTM_JP: host === site ? 'disabled' : 'enabled' });
+    assert.equal(res.headers.get('X-GTM-Allowed'), '0');
+  }
+  const src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TGBGCGT5';
+  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  // Observe fetch settlement in the page, including a blocked or failed POST.
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = (...args) => {
+      const result = original(...args);
+      if (args[0] !== '/gtm-eligibility') return result;
+      return result.finally(() => { window.gateSettled = true; });
+    };
+  });
+  const unexpected = [];
+  let country, gate, loads, enabled;
+  await context.route('**/*', async route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.href === src) {
+      loads++;
+      return route.fulfill({ contentType: 'application/javascript', body: payload });
+    }
+    if (![site, 'https://preview.example.workers.dev'].includes(url.origin)) {
+      if (!['fonts.googleapis.com', 'fonts.gstatic.com', 'is1-ssl.mzstatic.com'].includes(url.hostname))
+        unexpected.push(url.origin);
+      return route.abort();
+    }
+    if (url.pathname === '/gtm-eligibility') {
+      gate++;
+      if (country === 'error') return route.abort();
+      const request = new Request(url, { method: req.method(), headers: req.headers() });
+      if (country) request.cf = { country };
+      request.headers.set('CF-IPCountry', 'JP'); // Must not override edge metadata.
+      const res = await worker.fetch(request, { GTM_JP: enabled });
+      assert.equal(res.headers.get('Cache-Control'), 'private, no-store');
+      assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
+      return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers) });
+    }
+    if (req.method() !== 'GET') unexpected.push(url.pathname);
+    const response = await context.request.get(origin + url.pathname, { maxRedirects: 0 });
+    return route.fulfill({ response });
+  });
+  try {
+    for (const [region, path, expected, calls = 1, flag = 'enabled'] of [
+      ['JP', '/', 0, 1, 'disabled'], ['JP', '/', 1], ['DE', '/', 0],
+      ['JP', '/articles/torima-introduction', 1], ['GB', '/', 0],
+      ['JP', '/articles/torima-lottery', 1], ['CH', '/', 0],
+      [undefined, '/', 0], ['XX', '/', 0], ['US', '/', 0], ['error', '/', 0],
+      ['JP', '/?gtm_debug=1', 0, 0], ['JP', '/#preview', 0, 0],
+      ['JP', 'https://preview.example.workers.dev/', 0, 0]
+    ]) {
+      country = region;
+      enabled = flag;
+      loads = gate = 0;
+      // Network idle alone can precede execution of deferred scripts on a busy runner.
+      await page.goto(new URL(path, site).href, { waitUntil: 'load' });
+      if (calls) await page.waitForFunction(() => window.gateSettled === true);
+      if (expected) await page.waitForFunction(() => window.gtmLoaded === true);
+      await page.waitForLoadState('networkidle');
+      assert.deepEqual([gate, loads], [calls, expected], String(region) + path);
+      assert.equal(await page.locator('iframe').count(), 0);
+      assert.doesNotMatch((await page.locator('noscript').allTextContents()).join(''), /iframe|googletagmanager/i);
+      assert.equal(await page.locator('script[src="' + src + '"]').count(), expected);
+      assert.equal(await page.evaluate(() => Boolean(window.gtmLoaded)), Boolean(expected));
+      assert.equal(await page.evaluate(() => (window.dataLayer || []).filter(x => x?.event === 'poimoru_analytics_eligible').length), expected);
+      assert.deepEqual(unexpected, []);
+      assert.deepEqual(await context.cookies(), []);
+    }
+    console.log(browser.browserType().name(), options.viewport.width, 'GTM regional checks passed');
+  } finally {
+    await context.unrouteAll({ behavior: 'wait' });
+    await context.close();
+  }
+};

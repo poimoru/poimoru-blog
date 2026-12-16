@@ -187,3 +187,28 @@
     initialize();
   }
 })();
+
+// A static page may be shared across regions. Check each navigation separately.
+(async function () {
+  if (location.origin !== 'https://poimoru.com' || window.top !== window ||
+      location.search || /gtm_|preview|tagassistant/i.test(location.hash) ||
+      !['/', '/categories/', '/categories/steps', '/categories/travel',
+        '/articles/torima-introduction', '/articles/torima-lottery'].includes(location.pathname)) return;
+  try {
+    const response = await fetch('/gtm-eligibility', {
+      method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', mode: 'same-origin'
+    });
+    if (response.status !== 204 || response.headers.get('X-GTM-Allowed') !== '1' ||
+        document.querySelector('script[src^="https://www.googletagmanager.com/"]')) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    window.dataLayer.push({ event: 'poimoru_analytics_eligible' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.referrerPolicy = 'no-referrer';
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TGBGCGT5';
+    document.head.appendChild(script);
+  } catch {
+    // No delivery on network errors.
+  }
+})();

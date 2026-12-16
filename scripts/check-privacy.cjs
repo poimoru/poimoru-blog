@@ -16,6 +16,12 @@ module.exports = async function checkPrivacy(browser, origin, options) {
       if (!font && !icon) unexpected.push(url.origin);
       return route.abort();
     }
+    if (url.pathname === '/gtm-eligibility' && request.method() === 'POST') {
+      const { default: worker } = await import('../worker.mjs');
+      const req = new Request(url, { method: 'POST', headers: request.headers() });
+      const res = await worker.fetch(req, JSON.parse(require('node:fs').readFileSync('wrangler.jsonc')).vars);
+      return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers) });
+    }
     if (request.method() !== 'GET' || /^(?:ping|eventsource)$/.test(request.resourceType())) {
       unexpected.push(url.pathname);
       return route.abort();
@@ -48,11 +54,20 @@ module.exports = async function checkPrivacy(browser, origin, options) {
       await page.waitForURL(/\/privacy(?:\.html)?$/);
       await verifyPage();
       assert.equal(await page.locator('#analytics').innerText(), '2. アクセス解析・外部送信');
+      const policy = await page.locator('main').innerText();
+      assert.doesNotMatch(policy, /導入予定|準備中|GTM|タグ マネージャー/);
+      assert.match(policy, /日本国内/);
+      assert.match(policy, /録画.*マスキング/);
       for (const id of ['cloudflare', 'ga4', 'clarity']) {
         await page.locator('main a[href="#' + id + '"]').click();
         await page.waitForURL('**#' + id);
         const list = page.locator('#' + id + ' + ul, #' + id + ' + p + ul');
-        assert.equal(await list.locator('li').count(), 4);
+        assert.equal(await list.locator('li').count(), id === 'cloudflare' ? 4 : 3);
+        if (id !== 'cloudflare') {
+          const purpose = await page.locator('#' + id + ' + p').innerText();
+          assert.match(purpose, id === 'ga4' ? /流入元.*Googleに送信.*集計/ : /スクロール.*Microsoftに送信.*改善/);
+        }
+        assert.match(await list.innerText(), /送信先.*(Google LLC|Microsoft Corporation|Cloudflare, Inc\.)/);
         assert.match(await list.innerText(), /無効化方法/);
         assert(await list.locator('a[href^="https://"]').count() >= 2);
       }
