@@ -5,7 +5,8 @@ const root = path.resolve(__dirname, '..');
 const youtube = 'https://www.youtube.com/channel/UCXGq8bNq4kqBSEIodf85qVw';
 const brandLink = (url, logo, label) =>
   `<a href="${url}" class="brand-link" target="_blank" rel="noopener"><img src="/assets/${logo}.png" alt="">${label}</a>`;
-const socials = brandLink(youtube, 'youtube-logo', 'YouTube');
+const xProfile = '<a href="https://x.com/poimoru_jp" class="brand-link" target="_blank" rel="noopener">X</a>';
+const socials = `${brandLink(youtube, 'youtube-logo', 'YouTube')} ${xProfile}`;
 const header = (home, catalog) => `<header class="site-header">
   <div class="header-inner">
     <a href="/" class="site-title"><img src="/icon.png" width="256" height="248" alt="">歩いてモルディブへ行く男</a>

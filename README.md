@@ -4,7 +4,7 @@
 
 リンクやHTMLは `scripts/sync-site-chrome.cjs`、見た目は `assets/chrome.css`、開閉とスクロール動作は `assets/site.js` で管理します。HTMLを変更したら `node scripts/sync-site-chrome.cjs` を実行して、静的HTMLに反映します。`node scripts/sync-site-chrome.cjs --check` で同期漏れを確認できます。
 
-Xは正式URLの確認まで公開版に出しません。確認後に同期スクリプトとカテゴリ雛形を更新します。
+Xの公式プロフィールへのリンクは `scripts/sync-site-chrome.cjs` で管理します。
 
 ## 記事とカテゴリを更新する
 
