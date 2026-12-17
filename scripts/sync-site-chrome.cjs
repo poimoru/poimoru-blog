@@ -5,7 +5,8 @@ const root = path.resolve(__dirname, '..');
 const youtube = 'https://www.youtube.com/channel/UCXGq8bNq4kqBSEIodf85qVw';
 const brandLink = (url, logo, label) =>
   `<a href="${url}" class="brand-link" target="_blank" rel="noopener"><img src="/assets/${logo}.png" alt="">${label}</a>`;
-const socials = brandLink(youtube, 'youtube-logo', 'YouTube');
+const xProfile = '<a href="https://x.com/poimoru_jp" class="brand-link" target="_blank" rel="noopener">X</a>';
+const socials = `${brandLink(youtube, 'youtube-logo', 'YouTube')} ${xProfile}`;
 const header = (home, catalog) => `<header class="site-header">
   <div class="header-inner">
     <a href="/" class="site-title"><img src="/icon.png" width="256" height="248" alt="">歩いてモルディブへ行く男</a>
@@ -31,8 +32,9 @@ const footer = `<footer class="site-footer">
   <p>収益は個人の実績であり、成果を保証するものではありません。当サイトはアフィリエイト広告を利用しています。</p>
 </footer>`;
 const profile = `<div class="author-social">
-        ${socials}
+        ${brandLink(youtube, 'youtube-logo', 'YouTube')}
       </div>`;
+const homeProfile = profile.replace('</a>', `</a> ${xProfile}`);
 
 module.exports = { header, footer, profile };
 if (require.main !== module) return;
@@ -47,7 +49,7 @@ for (const file of files) {
   }
   const next = original.replace(/<header\b[^>]*>[\s\S]*?<\/header>/, header(file === 'index.html', file === 'categories/index.html'))
     .replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/, footer)
-    .replace(/<div class="author-social">[\s\S]*?<\/div>/, profile);
+    .replace(/<div class="author-social">[\s\S]*?<\/div>/, file === 'index.html' ? homeProfile : profile);
   if (next === original) continue;
   if (process.argv.includes('--check')) {
     console.error(`Site chrome out of sync: ${file}`);
