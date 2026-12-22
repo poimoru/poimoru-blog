@@ -9,7 +9,7 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
   const site = 'https://poimoru.com';
   assert.equal(config.vars.GTM_JP, 'enabled');
   const sitemap = readFileSync('sitemap.xml', 'utf8');
-  const newPath = '/articles/gtm-test-future-article';
+  const newPath = '/articles/sample-future-article';
   const absentPath = '/articles/gtm-test-unpublished';
   const mockSitemap = sitemap.replace('</urlset>', '<url><loc>' + site + newPath + '</loc></url></urlset>');
   const publishedAssets = {
@@ -56,6 +56,15 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       return result.finally(() => { window.gateSettled = true; });
     };
   });
+  await page.addInitScript(() => {
+    window.copyAttempts = 0;
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      async writeText() {
+        window.copyAttempts++;
+        if (window.denyCopy) throw new Error('denied');
+      }
+    } });
+  });
   const unexpected = [];
   let country, gate, loads, enabled;
   await context.route('**/*', async route => {
@@ -92,6 +101,7 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       ['JP', '/', 0, 1, 'disabled'], ['JP', '/', 1], ['DE', '/', 0],
       ['JP', '/articles/torima-introduction', 1], ['GB', '/', 0],
       ['JP', '/articles/torima-lottery', 1], ['CH', '/', 0],
+      ['JP', newPath, 0, 1, 'disabled'], [undefined, newPath, 0],
       ['JP', newPath, 1], ['JP', absentPath, 0], ['US', newPath, 0],
       [undefined, '/', 0], ['XX', '/', 0], ['US', '/', 0], ['error', '/', 0],
       ['JP', '/?gtm_debug=1', 0, 0], ['JP', '/#preview', 0, 0],
@@ -111,6 +121,26 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       assert.equal(await page.locator('script[src="' + src + '"]').count(), expected);
       assert.equal(await page.evaluate(() => Boolean(window.gtmLoaded)), Boolean(expected));
       assert.equal(await page.evaluate(() => (window.dataLayer || []).filter(x => x?.event === 'poimoru_analytics_eligible').length), expected);
+      if (path.startsWith('/articles/')) {
+        const button = page.locator('main .copy-btn').first();
+        const copies = () => page.evaluate(() => (window.dataLayer || []).filter(x => x?.event === 'code_copy'));
+        await page.evaluate(() => { window.denyCopy = true; });
+        await button.click();
+        await page.waitForFunction(() => document.querySelector('#copy-status')?.textContent.includes('できません'));
+        assert.deepEqual(await copies(), []);
+        await page.evaluate(() => { window.denyCopy = false; });
+        // Use the dynamically rendered button, including its nested label.
+        await page.evaluate(() => {
+          const label = document.querySelector('.article-floating [data-copy-label]');
+          label.click();
+          label.click();
+        });
+        const slug = path.split('/').pop();
+        assert.equal(await page.evaluate(() => window.copyAttempts), 2);
+        assert.deepEqual(await copies(), expected ? [
+          { event: 'code_copy', app_slug: path === newPath ? 'sample' : 'torima', article_slug: slug }
+        ] : []);
+      }
       assert.deepEqual(unexpected, []);
       assert.deepEqual(await context.cookies(), []);
     }
