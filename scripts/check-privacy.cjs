@@ -57,7 +57,7 @@ module.exports = async function checkPrivacy(browser, origin, options) {
       const policy = await page.locator('main').innerText();
       assert.doesNotMatch(policy, /導入予定|準備中|GTM|タグ マネージャー|日本国内からのアクセスと判定/);
       assert.match(policy, /Google Analytics 4.*流入元.*Cookie.*Googleに送信/);
-      assert.match(policy, /Microsoft Clarity.*クリック.*Cookie.*Microsoftに送信.*マスキング/);
+      assert.match(policy, /Microsoft Clarity.*閲覧ページ.*クリック.*スクロール.*Cookie.*Microsoftに送信.*操作を録画のように確認して使いやすさを改善します/);
       assert.match(policy, /Cloudflare Web Analytics.*Cookieを使わず/);
       assert.match(policy, /オプトアウト/);
       assert.equal(await page.locator('main a, main strong, main b, main ul, main ol, main img').count(), 0);
