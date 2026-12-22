@@ -59,9 +59,19 @@
     status.textContent = message;
   }
 
+  // Never read the clipboard, button text or code for analytics.
+  async function reportCodeCopy() {
+    const article = location.pathname.match(/^\/articles\/([a-z0-9-]+)$/);
+    if (!article || !(await analyticsReady)) return;
+    const slug = article[1];
+    const app = document.body.dataset.appSlug || slug.split('-')[0];
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(app)) return;
+    window.dataLayer.push({ event: 'code_copy', app_slug: app, article_slug: slug });
+  }
+
   async function copyInvite(button) {
     var codeElement = document.getElementById('inviteCode');
-    if (!codeElement || !button) return;
+    if (!codeElement || !button || !codeElement.textContent.trim()) return;
 
     var label = button.querySelector('[data-copy-label]') || button;
     var original = label.textContent;
@@ -69,6 +79,8 @@
     button.dataset.copying = 'true';
     try {
       await navigator.clipboard.writeText(codeElement.textContent.trim());
+      // Tracking must not delay or change clipboard feedback.
+      reportCodeCopy().catch(function () {});
       label.textContent = 'コピーしました';
       setCopyStatus('招待コードをコピーしました');
     } catch (error) {
@@ -186,31 +198,32 @@
   } else {
     initialize();
   }
-})();
 
-// A static page may be shared across regions. Check each navigation separately.
-(async function () {
-  const fixedPages = ['/', '/categories/', '/categories/steps', '/categories/travel'];
-  const articlePath = /^\/articles\/[a-z0-9-]+$/;
-  if (location.origin !== 'https://poimoru.com' || window.top !== window ||
-      location.search || /gtm_|preview|tagassistant/i.test(location.hash) ||
-      (!fixedPages.includes(location.pathname) && !articlePath.test(location.pathname))) return;
-  try {
-    const response = await fetch('/gtm-eligibility', {
-      headers: { 'X-Poimoru-Page': location.pathname },
-      method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', mode: 'same-origin'
-    });
-    if (response.status !== 204 || response.headers.get('X-GTM-Allowed') !== '1' ||
-        document.querySelector('script[src^="https://www.googletagmanager.com/"]')) return;
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    window.dataLayer.push({ event: 'poimoru_analytics_eligible' });
-    const script = document.createElement('script');
-    script.async = true;
-    script.referrerPolicy = 'no-referrer';
-    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TGBGCGT5';
-    document.head.appendChild(script);
-  } catch {
-    // No delivery on network errors.
-  }
+  // A static page may be shared across regions. Check each navigation separately.
+  const analyticsReady = (async function () {
+    const fixedPages = ['/', '/categories/', '/categories/steps', '/categories/travel'];
+    const articlePath = /^\/articles\/[a-z0-9-]+$/;
+    if (location.origin !== 'https://poimoru.com' || window.top !== window ||
+        location.search || /gtm_|preview|tagassistant/i.test(location.hash) ||
+        (!fixedPages.includes(location.pathname) && !articlePath.test(location.pathname))) return;
+    try {
+      const response = await fetch('/gtm-eligibility', {
+        headers: { 'X-Poimoru-Page': location.pathname },
+        method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', mode: 'same-origin'
+      });
+      if (response.status !== 204 || response.headers.get('X-GTM-Allowed') !== '1' ||
+          document.querySelector('script[src^="https://www.googletagmanager.com/"]')) return;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      window.dataLayer.push({ event: 'poimoru_analytics_eligible' });
+      const script = document.createElement('script');
+      script.async = true;
+      script.referrerPolicy = 'no-referrer';
+      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TGBGCGT5';
+      document.head.appendChild(script);
+      return true;
+    } catch {
+      // No delivery on network errors.
+    }
+  })();
 })();
