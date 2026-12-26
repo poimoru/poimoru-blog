@@ -104,7 +104,20 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       ['JP', newPath, 0, 1, 'disabled'], [undefined, newPath, 0],
       ['JP', newPath, 1], ['JP', absentPath, 0], ['US', newPath, 0],
       [undefined, '/', 0], ['XX', '/', 0], ['US', '/', 0], ['error', '/', 0],
-      ['JP', '/?gtm_debug=1', 0, 0], ['JP', '/#preview', 0, 0],
+      ['JP', '/?utm_source=x&utm_medium=social&utm_campaign=launch-2027', 1],
+      ['JP', '/articles/torima-introduction?utm_source=x&utm_medium=social#exchange', 1],
+      ['JP', '/articles/torima-lottery?utm_source=newsletter&utm_content=link_1', 1],
+      ['JP', newPath + '?utm_source=x', 1], ['JP', absentPath + '?utm_source=x', 0],
+      ['US', '/?utm_source=x', 0], [undefined, '/?utm_source=x', 0],
+      ['JP', '/?utm_source=x', 0, 1, 'disabled'],
+      ['JP', '/?gtm_debug=1', 0, 0],
+      ['JP', '/?utm_source=x&gtm_preview=env-1', 0, 0],
+      ['JP', '/?utm_source=x&preview=true', 0, 0],
+      ['JP', '/?utm_source=x&utm_source=y', 0, 0],
+      ['JP', '/?utm_source=person%40example.com', 0, 0],
+      ['JP', '/?utm_source=https%3A%2F%2Fexample.com', 0, 0],
+      ['JP', '/?utm_source=', 0, 0], ['JP', '/?page=2', 0, 0],
+      ['JP', '/?utm_source=x#tagassistant', 0, 0], ['JP', '/#preview', 0, 0],
       ['JP', 'https://preview.example.workers.dev/', 0, 0]
     ]) {
       country = region;
@@ -121,7 +134,8 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
       assert.equal(await page.locator('script[src="' + src + '"]').count(), expected);
       assert.equal(await page.evaluate(() => Boolean(window.gtmLoaded)), Boolean(expected));
       assert.equal(await page.evaluate(() => (window.dataLayer || []).filter(x => x?.event === 'poimoru_analytics_eligible').length), expected);
-      if (path.startsWith('/articles/')) {
+      const pathname = new URL(path, site).pathname;
+      if (pathname.startsWith('/articles/')) {
         const button = page.locator('main .copy-btn').first();
         const copies = () => page.evaluate(() => (window.dataLayer || []).filter(x => x?.event === 'code_copy'));
         await page.evaluate(() => { window.denyCopy = true; });
@@ -135,10 +149,10 @@ module.exports = async function checkGtm(browser, origin, options, payload = 'wi
           label.click();
           label.click();
         });
-        const slug = path.split('/').pop();
+        const slug = pathname.split('/').pop();
         assert.equal(await page.evaluate(() => window.copyAttempts), 2);
         assert.deepEqual(await copies(), expected ? [
-          { event: 'code_copy', app_slug: path === newPath ? 'sample' : 'torima', article_slug: slug }
+          { event: 'code_copy', app_slug: pathname === newPath ? 'sample' : 'torima', article_slug: slug }
         ] : []);
       }
       assert.deepEqual(unexpected, []);

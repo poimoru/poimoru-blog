@@ -199,12 +199,25 @@
     initialize();
   }
 
+  // Only explicitly supported, non-personal campaign labels may enable analytics.
+  // Fail closed on preview/debug flags, duplicate keys or any other query parameter.
+  function hasSafeAnalyticsQuery(search) {
+    const allowed = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
+      'utm_term', 'utm_id', 'utm_source_platform', 'utm_creative_format', 'utm_marketing_tactic']);
+    const seen = new Set();
+    for (const [name, value] of new URLSearchParams(search)) {
+      if (!allowed.has(name) || seen.has(name) || !/^[a-zA-Z0-9._~-]{1,100}$/.test(value)) return false;
+      seen.add(name);
+    }
+    return true;
+  }
+
   // A static page may be shared across regions. Check each navigation separately.
   const analyticsReady = (async function () {
     const fixedPages = ['/', '/categories/', '/categories/steps', '/categories/travel'];
     const articlePath = /^\/articles\/[a-z0-9-]+$/;
     if (location.origin !== 'https://poimoru.com' || window.top !== window ||
-        location.search || /gtm_|preview|tagassistant/i.test(location.hash) ||
+        !hasSafeAnalyticsQuery(location.search) || /gtm_|preview|tagassistant/i.test(location.hash) ||
         (!fixedPages.includes(location.pathname) && !articlePath.test(location.pathname))) return;
     try {
       const response = await fetch('/gtm-eligibility', {
